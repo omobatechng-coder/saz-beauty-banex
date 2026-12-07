@@ -15,7 +15,7 @@
 - `data/seed-catalogue.json` — Complete verified Nigerian beauty catalogue (**5,007 products** across **339 brands**, **Cosmetics/Skincare/Body Care first**, zero prices).
 - `server.js` — cPanel Phusion Passenger / Node.js production startup server.
 - `package.json` & `package-lock.json` — Exact dependency manifest for clean server-side `npm install`.
-- `next.config.ts` — Next.js production configuration.
+- `next.config.mjs` — Next.js production configuration (zero TypeScript required at runtime).
 - `.env.example` — Sample environment variable configuration (contains no real secrets).
 
 > No `node_modules`, development databases, test credentials, or private `.env` files are bundled. On first startup, the app automatically creates and seeds `saz-beauty.db` inside your configured persistent `DATA_DIR`.
