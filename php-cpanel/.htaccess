@@ -1,0 +1,73 @@
+# ============================================================================
+# SAZ BEAUTY BANEX — Apache .htaccess for Standard cPanel Shared Hosting
+# ============================================================================
+
+DirectoryIndex index.php
+Options -Indexes
+
+# Protect sensitive files & dotfiles from direct public access
+<FilesMatch "^(\.htaccess|\.env|composer\.(json|lock)|router\.php|README-CPANEL\.txt)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(sql|sqlite|db|bak|log|ini|sh)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# Clean URL Routing
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS on live domain when SSL is active (uncomment on HTTPS cPanel hosts if not enforced in cPanel Domains)
+  # RewriteCond %{HTTPS} !=on
+  # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Block direct access to protected internal directories
+  RewriteRule ^(config|includes|database|pages)/ - [F,L]
+
+  # SEO XML Sitemap & Robots.txt
+  RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
+  RewriteRule ^robots\.txt$ robots.php [L,QSA]
+
+  # Allow existing files and directories (css, js, images, uploads, api, admin, installation)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# Compression (Gzip)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Browser Caching for Static Assets
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+</IfModule>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440">
+  <rect width="400" height="440" fill="#FAF8F5"/>
+  <rect x="24" y="24" width="352" height="392" rx="18" fill="#FFFFFF" stroke="#E9DCCB" stroke-width="1.5"/>
+  <g transform="translate(178,162)">
+    <rect x="1" y="1" width="42" height="42" rx="12" fill="#F5E8E8" stroke="#C78F99" stroke-width="1.2"/>
+    <path d="M22 9.5C22 9.5 26 16.5 26 22C26 27.5 22 34.5 22 34.5C22 34.5 18 27.5 18 22C18 16.5 22 9.5 22 9.5Z" stroke="#9C5F6A" stroke-width="1.25" fill="none"/>
+    <path d="M9.5 22C9.5 22 16.5 18 22 18C27.5 18 34.5 22 34.5 22C34.5 22 27.5 26 22 26C16.5 26 9.5 22 9.5 22Z" stroke="#9C5F6A" stroke-width="1.25" fill="none"/>
+    <circle cx="22" cy="22" r="2.2" fill="#292526"/>
+  </g>
+  <text x="200" y="242" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#292526" letter-spacing="3">SAZ BEAUTY</text>
+  <text x="200" y="268" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7A6E70">Original photo pending verification</text>
+</svg>
