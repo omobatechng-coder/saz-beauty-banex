@@ -39,9 +39,12 @@ npm start
 
 ### Environment Variables
 
-| Variable | Default | Purpose |
+See [`.env.example`](./.env.example) and [`CPANEL-DEPLOYMENT-README.md`](./CPANEL-DEPLOYMENT-README.md) for complete setup instructions. No default administrator credentials are active; `/admin` stays safely disabled until `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` are set.
+
+| Variable | Required | Purpose |
 | --- | --- | --- |
-| `ADMIN_USERNAME` | `admin` | Admin CMS username (`/admin`) |
-| `ADMIN_PASSWORD` | `SazBeauty2026!` | Admin CMS password (override in production) |
-| `ADMIN_SESSION_SECRET` | built-in fallback | HMAC secret signing admin session cookies |
-| `NEXT_PUBLIC_SITE_URL` | `https://sazbeautybanex.com` | Canonical URL base for `sitemap.xml` and `robots.txt` |
+| `ADMIN_USERNAME` | Recommended | Admin CMS username (`/admin`, defaults to `admin` once password is set) |
+| `ADMIN_PASSWORD` | **Yes** | Strong administrator password (min 8 chars) |
+| `ADMIN_SESSION_SECRET` | **Yes** | Random secret (min 16 chars, e.g. `openssl rand -hex 32`) signing admin session cookies |
+| `DATA_DIR` / `DATABASE_PATH` | Optional | Persistent writable folder/path for `saz-beauty.db` (defaults to `./data/saz-beauty.db`) |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical URL base for `sitemap.xml` and `robots.txt` |

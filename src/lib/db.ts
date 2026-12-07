@@ -17,9 +17,16 @@ import type {
 } from "./types";
 import { formatStockStatusLabel } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "saz-beauty.db");
-const SEED_PATH = path.join(DATA_DIR, "seed-catalogue.json");
+const SEED_PATH = path.join(process.cwd(), "data", "seed-catalogue.json");
+const DB_PATH = process.env.DATABASE_PATH
+  ? path.resolve(process.env.DATABASE_PATH)
+  : path.join(
+      process.env.DATA_DIR
+        ? path.resolve(process.env.DATA_DIR)
+        : path.join(process.cwd(), "data"),
+      "saz-beauty.db"
+    );
+const DATA_DIR = path.dirname(DB_PATH);
 
 export function slugify(input: string): string {
   return (input || "")

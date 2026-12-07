@@ -160,9 +160,15 @@ type AdminTab =
   | "settings"
   | "inquiries";
 
-export function AdminClient({ initialAuthenticated }: { initialAuthenticated: boolean }) {
+export function AdminClient({
+  initialAuthenticated,
+  adminConfigured = true,
+}: {
+  initialAuthenticated: boolean;
+  adminConfigured?: boolean;
+}) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
 
@@ -503,7 +509,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
 
   if (!authenticated) {
     return (
-      <div className="container section" style={{ maxWidth: "460px" }}>
+      <div className="container section" style={{ maxWidth: "480px" }}>
         <form onSubmit={handleLogin} className="glass-panel" style={{ padding: "36px" }}>
           <div style={{ textAlign: "center", marginBottom: "22px" }}>
             <Lock size={30} color="#9C5F6A" style={{ margin: "0 auto 10px" }} />
@@ -514,36 +520,61 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
             </p>
           </div>
 
-          <div className="form-field" style={{ marginBottom: "14px" }}>
-            <label className="form-label" htmlFor="admin-user">Username</label>
-            <input
-              id="admin-user"
-              className="form-input"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-field" style={{ marginBottom: "18px" }}>
-            <label className="form-label" htmlFor="admin-pass">Password</label>
-            <input
-              id="admin-pass"
-              type="password"
-              className="form-input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter admin password"
-              required
-            />
-          </div>
-          {authError && (
-            <div style={{ color: "#9C2F3F", fontSize: "13px", fontWeight: 600, marginBottom: "12px" }}>
-              {authError}
+          {!adminConfigured ? (
+            <div
+              style={{
+                padding: "16px",
+                borderRadius: "12px",
+                background: "var(--bg-blush)",
+                border: "1px solid var(--border-rose)",
+                fontSize: "13.5px",
+                lineHeight: 1.65,
+              }}
+            >
+              <strong>Administrator Setup Required</strong>
+              <p style={{ margin: "8px 0 0", color: "var(--text-secondary)" }}>
+                For security, no default administrator password is active. Configure{" "}
+                <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code> (min 8 characters), and{" "}
+                <code>ADMIN_SESSION_SECRET</code> (min 16 random characters) in your hosting environment variables or <code>.env</code> file, then restart the application.
+              </p>
             </div>
+          ) : (
+            <>
+              <div className="form-field" style={{ marginBottom: "14px" }}>
+                <label className="form-label" htmlFor="admin-user">Username</label>
+                <input
+                  id="admin-user"
+                  className="form-input"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter admin username"
+                  autoComplete="username"
+                  required
+                />
+              </div>
+              <div className="form-field" style={{ marginBottom: "18px" }}>
+                <label className="form-label" htmlFor="admin-pass">Password</label>
+                <input
+                  id="admin-pass"
+                  type="password"
+                  className="form-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter admin password"
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+              {authError && (
+                <div style={{ color: "#9C2F3F", fontSize: "13px", fontWeight: 600, marginBottom: "12px" }}>
+                  {authError}
+                </div>
+              )}
+              <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
+                Sign In to Admin CMS
+              </button>
+            </>
           )}
-          <button type="submit" className="btn btn-primary" style={{ width: "100%" }}>
-            Sign In to Admin CMS
-          </button>
         </form>
       </div>
     );

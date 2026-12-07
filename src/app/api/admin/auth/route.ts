@@ -4,15 +4,26 @@ import {
   ADMIN_COOKIE_NAME,
   createAdminSessionToken,
   isAdminAuthenticated,
+  isAdminConfigured,
   verifyCredentials,
 } from "@/lib/auth";
 
 export async function GET() {
-  const authenticated = await isAdminAuthenticated();
-  return NextResponse.json({ authenticated });
+  const configured = isAdminConfigured();
+  const authenticated = configured ? await isAdminAuthenticated() : false;
+  return NextResponse.json({ authenticated, configured });
 }
 
 export async function POST(req: NextRequest) {
+  if (!isAdminConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Administrator access is disabled until ADMIN_USERNAME, ADMIN_PASSWORD (min 8 chars), and ADMIN_SESSION_SECRET (min 16 chars) are configured in your environment variables.",
+      },
+      { status: 503 }
+    );
+  }
   try {
     const body = await req.json();
     const username = String(body?.username || "").trim();
