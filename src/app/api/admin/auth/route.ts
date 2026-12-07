@@ -25,12 +25,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const isHttps =
+      req.nextUrl.protocol === "https:" ||
+      req.headers.get("x-forwarded-proto") === "https";
     const token = createAdminSessionToken(username);
     const res = NextResponse.json({ authenticated: true, username });
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: ADMIN_COOKIE_MAX_AGE,
     });

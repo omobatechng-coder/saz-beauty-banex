@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, MessageCircle, Minus, Plus, ShieldCheck, ZoomIn } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useEnquiry } from "./EnquiryProvider";
 import { buildProductEnquiryUrl } from "@/lib/whatsapp";
+import { trackAnonymousEvent } from "@/lib/analytics-client";
 
 export function ProductDetailClient({ product }: { product: Product }) {
   const { addItem, settings } = useEnquiry();
@@ -16,7 +17,22 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
+  useEffect(() => {
+    trackAnonymousEvent({
+      type: "view",
+      productId: product.id,
+      categorySlug: product.category_slug,
+      brandSlug: product.brand_slug,
+    });
+  }, [product.id, product.category_slug, product.brand_slug]);
+
   const handleEnquireWhatsApp = () => {
+    trackAnonymousEvent({
+      type: "whatsapp_enquiry",
+      productId: product.id,
+      categorySlug: product.category_slug,
+      brandSlug: product.brand_slug,
+    });
     const origin =
       typeof window !== "undefined" ? window.location.origin : "https://sazbeautybanex.com";
     const url = buildProductEnquiryUrl({
@@ -31,6 +47,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   const handleAddToEnquiry = () => {
+    trackAnonymousEvent({
+      type: "add_to_list",
+      productId: product.id,
+      categorySlug: product.category_slug,
+      brandSlug: product.brand_slug,
+    });
     addItem(
       {
         productId: product.id,
@@ -327,6 +349,32 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   Key Focus
                 </div>
                 <div style={{ fontWeight: 600 }}>{product.skin_concern}</div>
+              </div>
+            )}
+            <div>
+              <div style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--text-muted)" }}>
+                Stock Verification Status
+              </div>
+              <div
+                style={{
+                  fontWeight: 600,
+                  color:
+                    product.stock_status === "confirmed_available"
+                      ? "#1B6B42"
+                      : "var(--text-charcoal)",
+                }}
+              >
+                {product.availability_status}
+              </div>
+            </div>
+            {product.source_name && (
+              <div>
+                <div style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--text-muted)" }}>
+                  Catalogue Record Source
+                </div>
+                <div style={{ fontWeight: 500, fontSize: "13px", color: "var(--text-secondary)" }}>
+                  {product.source_name}
+                </div>
               </div>
             )}
           </div>

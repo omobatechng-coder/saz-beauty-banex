@@ -2,15 +2,16 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { queryProducts, type ProductQueryInput } from "@/lib/db";
+import { queryProducts, recordSearchEvent, type ProductQueryInput } from "@/lib/db";
+import type { StockStatus } from "@/lib/types";
 import { CatalogueBrowser } from "@/components/CatalogueBrowser";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shop All Beauty Products",
+  title: "Shop All Beauty & Cosmetics Products",
   description:
-    "Browse the complete Saz Beauty Banex product catalogue across makeup, skincare, body care, hair care and beauty accessories. Filter by brand, category or skin concern and enquire on WhatsApp.",
+    "Browse the complete Saz Beauty Banex catalogue across skincare, body care, hair care, fragrances, beauty accessories and makeup. Filter by brand, category, skin concern or stock status and enquire on WhatsApp.",
 };
 
 export default async function ShopPage({
@@ -29,6 +30,7 @@ export default async function ShopPage({
     productType: str("productType"),
     skinType: str("skinType"),
     skinConcern: str("skinConcern"),
+    stockStatus: (str("stockStatus") as StockStatus | undefined) || undefined,
     hasShades: str("hasShades") === "true",
     sort: (str("sort") as ProductQueryInput["sort"]) || "featured",
     page: Number(str("page") || 1),
@@ -36,7 +38,20 @@ export default async function ShopPage({
   };
 
   const data = queryProducts(query);
-  const fallback = queryProducts({ featured: true, page: 1, pageSize: 4 }).items;
+  if (query.q && query.q.trim().length >= 2) {
+    try {
+      recordSearchEvent({
+        query: query.q,
+        resultsCount: data.total,
+        categoryFilter: query.category,
+        brandFilter: query.brand,
+      });
+    } catch {
+      // non-blocking
+    }
+  }
+
+  const fallback = queryProducts({ featured: true, excludeCategory: "makeup", page: 1, pageSize: 4 }).items;
 
   return (
     <>
@@ -49,12 +64,12 @@ export default async function ShopPage({
               Shop All Products
             </span>
           </nav>
-          <span className="eyebrow">Complete Verified Catalogue</span>
+          <span className="eyebrow">Complete Verified Nigerian Beauty Catalogue</span>
           <h1 className="section-title">
-            {query.q ? `Search Results for "${query.q}"` : "Shop All Beauty Products"}
+            {query.q ? `Search Results for "${query.q}"` : "Shop All Beauty & Cosmetics"}
           </h1>
           <p className="section-subtitle">
-            Explore authentic makeup, skincare, body care, hair care and accessories. Add items to your Enquiry List or message us directly on WhatsApp.
+            Explore authentic skincare, body care, hair care, fragrances, accessories and makeup. Add items to your Enquiry List or confirm availability on WhatsApp.
           </p>
         </div>
       </section>
@@ -69,6 +84,7 @@ export default async function ShopPage({
           productType: query.productType,
           skinType: query.skinType,
           skinConcern: query.skinConcern,
+          stockStatus: query.stockStatus,
           hasShades: query.hasShades,
           sort: query.sort,
           page: query.page,

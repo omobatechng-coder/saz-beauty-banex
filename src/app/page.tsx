@@ -18,20 +18,44 @@ export const dynamic = "force-dynamic";
 export default function HomePage() {
   const settings = getSiteSettings();
   const categories = getCategoriesTree(true);
-  const featured = queryProducts({ featured: true, page: 1, pageSize: 8 }).items;
-  const newArrivals = queryProducts({ newArrivals: true, page: 1, pageSize: 8 }).items;
+
+  // COSMETICS, SKINCARE, BODY CARE, HAIR CARE & FRAGRANCES FIRST
+  const featuredCosmetics = queryProducts({
+    featured: true,
+    excludeCategory: "makeup",
+    page: 1,
+    pageSize: 8,
+  }).items;
+
+  const newArrivalsCosmetics = queryProducts({
+    newArrivals: true,
+    excludeCategory: "makeup",
+    page: 1,
+    pageSize: 8,
+  }).items;
+
+  // MAKEUP SECONDARY
+  const secondaryMakeup = queryProducts({
+    category: "makeup",
+    sort: "trending",
+    page: 1,
+    pageSize: 4,
+  }).items;
+
   const brands = getBrandsWithCounts(true).slice(0, 12);
   const bundles = getBundlesWithProducts().slice(0, 3);
   const stats = getCatalogueStats();
 
+  // Prioritize Skincare, Body Care, Hair Care & Fragrance subcategories in quick pills
   const quickSubcategories = categories
+    .filter((c) => c.slug !== "makeup")
     .flatMap((c) => c.subcategories || [])
-    .filter((s) => (s.product_count || 0) >= 6)
+    .filter((s) => (s.product_count || 0) >= 8)
     .slice(0, 12);
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
-    "Hello Saz Beauty Banex, I would like assistance finding authentic beauty products from your catalogue."
+    "Hello Saz Beauty Banex, I would like assistance finding authentic skincare, body care, cosmetics or beauty products from your catalogue."
   );
 
   return (
@@ -40,19 +64,19 @@ export default function HomePage() {
       <section className="hero-section" aria-label="Featured Beauty Campaign">
         <img
           src={settings.hero_image || "/images/editorial/hero-campaign.jpg"}
-          alt="Saz Beauty Banex — Authentic Makeup and Skincare Editorial"
+          alt="Saz Beauty Banex — Authentic Skincare, Cosmetics & Beauty Editorial"
           className="hero-bg-img"
         />
         <div className="hero-scrim" aria-hidden="true" />
         <div className="container">
           <div className="hero-content">
-            <span className="eyebrow">SAZ BEAUTY BANEX • ABUJA</span>
+            <span className="eyebrow">SAZ BEAUTY BANEX • ABUJA, NIGERIA</span>
             <h1 className="hero-title">{settings.hero_headline}</h1>
             <p className="hero-sub">{settings.hero_subheadline}</p>
 
             <div className="hero-cta-row">
-              <Link href="/shop" className="btn btn-primary btn-lg">
-                Shop Collection
+              <Link href="/category/skincare" className="btn btn-primary btn-lg">
+                Explore Skincare &amp; Beauty
                 <ArrowRight size={15} />
               </Link>
               <Link href="/consultation" className="btn btn-outline btn-lg">
@@ -63,34 +87,34 @@ export default function HomePage() {
             <div className="hero-trust-strip">
               <span className="hero-trust-item">
                 <ShieldCheck size={16} color="#9C5F6A" />
-                {stats.totalProducts.toLocaleString()}+ Verified Authentic Products
+                {stats.totalProducts.toLocaleString()}+ Verified Beauty Products
               </span>
               <span className="hero-trust-item">
                 <CheckCircle2 size={16} color="#9C5F6A" />
-                {stats.totalBrands} Trusted Beauty Brands
+                {stats.totalBrands} Trusted Brands
               </span>
               <span className="hero-trust-item">
                 <MessageCircle size={16} color="#1E7E4F" />
-                Direct WhatsApp Concierge
+                Direct WhatsApp Stock Confirmation
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Featured Categories */}
+      {/* 2. Featured Categories — Cosmetics, Skincare, Body Care, Hair Care & Fragrances FIRST; Makeup Secondary */}
       <section className="section">
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="eyebrow">Curated Departments</span>
-              <h2 className="section-title">Shop by Category</h2>
+              <span className="eyebrow">Cosmetics &amp; Beauty First</span>
+              <h2 className="section-title">Shop by Department</h2>
               <p className="section-subtitle">
-                Discover original makeup, dermatologist-recommended skincare, body care, hair care and precision beauty tools.
+                Start with dermatologist-trusted skincare, nourishing body care, restorative hair care, authentic fragrances and beauty tools — plus our curated makeup collection.
               </p>
             </div>
             <Link href="/shop" className="btn btn-outline btn-sm">
-              Explore Full Catalogue
+              Explore All {stats.totalProducts.toLocaleString()} Products
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -100,7 +124,7 @@ export default function HomePage() {
               <Link key={cat.slug} href={`/category/${cat.slug}`} className="category-card">
                 <div className="category-card-media">
                   <img
-                    src={cat.image_url || "/images/editorial/cat-makeup.jpg"}
+                    src={cat.image_url || "/images/editorial/cat-skincare.jpg"}
                     alt={cat.name}
                     loading="lazy"
                   />
@@ -109,7 +133,7 @@ export default function HomePage() {
                   <div>
                     <div className="category-card-title">{cat.name}</div>
                     <div className="category-card-count">
-                      {cat.product_count} verified products
+                      {cat.product_count?.toLocaleString()} verified products
                     </div>
                   </div>
                   <ArrowRight size={17} color="#9C5F6A" />
@@ -119,7 +143,7 @@ export default function HomePage() {
           </div>
 
           {quickSubcategories.length > 0 && (
-            <div className="subcat-pills" aria-label="Popular subcategories">
+            <div className="subcat-pills" aria-label="Popular skincare and beauty categories">
               {quickSubcategories.map((sub) => (
                 <Link key={sub.slug} href={`/category/${sub.slug}`} className="subcat-pill">
                   <span>{sub.name}</span>
@@ -133,25 +157,25 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Featured Products */}
+      {/* 3. Featured Skincare, Body Care, Hair Care & Fragrances (Primary Focus) */}
       <section className="section section-blush">
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="eyebrow">The Saz Edit</span>
-              <h2 className="section-title">Featured Essentials</h2>
+              <span className="eyebrow">The Saz Cosmetics Edit</span>
+              <h2 className="section-title">Featured Skincare, Body &amp; Beauty</h2>
               <p className="section-subtitle">
-                Iconic beauty favourites selected from our verified catalogue. Enquire individually or add multiple products to your WhatsApp list.
+                High-demand skincare treatments, body lotions, hair care and fragrances curated for Nigerian beauty shoppers. Confirm availability directly on WhatsApp.
               </p>
             </div>
-            <Link href="/shop?sort=featured" className="btn btn-outline btn-sm">
-              View All Products
+            <Link href="/category/skincare" className="btn btn-outline btn-sm">
+              Browse Skincare
               <ArrowRight size={14} />
             </Link>
           </div>
 
           <div className="products-grid">
-            {featured.map((product) => (
+            {featuredCosmetics.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
@@ -163,10 +187,10 @@ export default function HomePage() {
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="eyebrow">Authentic Global Houses</span>
+              <span className="eyebrow">Authentic Global &amp; Nigerian-Market Houses</span>
               <h2 className="section-title">Popular Beauty Brands</h2>
               <p className="section-subtitle">
-                Every brand listed below is represented by genuine, accurately photographed products in our active catalogue.
+                Every brand below is backed by genuine, accurately photographed products in our verified catalogue.
               </p>
             </div>
             <Link href="/brands" className="btn btn-outline btn-sm">
@@ -188,41 +212,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. New Arrivals */}
+      {/* 5. New Cosmetics & Skincare Arrivals */}
       <section className="section section-champagne">
         <div className="container">
           <div className="section-header">
             <div>
-              <span className="eyebrow">Just Curated</span>
-              <h2 className="section-title">New Arrivals</h2>
+              <span className="eyebrow">Latest Additions</span>
+              <h2 className="section-title">New Cosmetics &amp; Skincare Arrivals</h2>
               <p className="section-subtitle">
-                Fresh additions across makeup, skincare, body care and hair essentials ready for WhatsApp enquiry.
+                Newly documented serums, body washes, hair treatments and fragrances ready for WhatsApp stock confirmation.
               </p>
             </div>
             <Link href="/shop?sort=newest" className="btn btn-outline btn-sm">
-              Browse New Arrivals
+              View New Arrivals
               <ArrowRight size={14} />
             </Link>
           </div>
 
           <div className="products-grid">
-            {newArrivals.map((product) => (
+            {newArrivalsCosmetics.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* 6. Product Combinations & Bundles */}
+      {/* 6. Product Combinations & Bundles (Skincare, Body Care & Fragrance First) */}
       {bundles.length > 0 && (
         <section className="section">
           <div className="container">
             <div className="section-header">
               <div>
-                <span className="eyebrow">Thoughtful Pairings</span>
+                <span className="eyebrow">Complete Daily Rituals</span>
                 <h2 className="section-title">Beauty Combinations &amp; Bundles</h2>
                 <p className="section-subtitle">
-                  Complete skincare routines, makeup edits and body rituals curated exclusively from verified products in our catalogue.
+                  Skincare routines, velvet body care sets and signature fragrance pairings built strictly from verified catalogue products.
                 </p>
               </div>
               <Link href="/bundles" className="btn btn-outline btn-sm">
@@ -261,7 +285,7 @@ export default function HomePage() {
                 lineHeight: 1.75,
               }}
             >
-              Not sure whether to layer niacinamide, salicylic acid, ceramides, or which foundation undertone suits melanin-rich skin? Share your skin type, concerns and routine with our beauty advisors for tailored recommendations from verified brands.
+              Looking for the right non-white-cast SPF, dark-spot serum, oil-control moisturiser or acne cleanser for Nigeria&apos;s climate? Share your skin type and goals with our advisors for tailored routine recommendations.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
               <Link href="/consultation" className="btn btn-rose btn-lg">
@@ -282,23 +306,50 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. Brand Introduction */}
-      <section className="section">
+      {/* 8. Secondary Category Spotlight: Makeup Collection */}
+      {secondaryMakeup.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <div className="section-header">
+              <div>
+                <span className="eyebrow">Secondary Collection</span>
+                <h2 className="section-title">Makeup Essentials</h2>
+                <p className="section-subtitle">
+                  Complement your skincare routine with authentic foundations, concealers, powders, lipsticks and eye makeup.
+                </p>
+              </div>
+              <Link href="/category/makeup" className="btn btn-outline btn-sm">
+                Explore Makeup Collection
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="products-grid">
+              {secondaryMakeup.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 9. Brand Introduction */}
+      <section className="section section-champagne">
         <div className="container">
           <div className="glass-panel" style={{ padding: "48px 40px" }}>
             <div className="split-editorial" style={{ gap: "36px" }}>
               <div>
                 <span className="eyebrow">Our Standard</span>
                 <h2 className="section-title">
-                  Curated Beauty Retail, Built on Authenticity &amp; Personal Service
+                  Nigeria&apos;s Comprehensive Beauty Discovery Catalogue — Verified Before Every Order
                 </h2>
               </div>
               <div>
                 <p style={{ margin: "0 0 16px", color: "var(--text-secondary)", lineHeight: 1.75 }}>
-                  <strong>SAZ BEAUTY BANEX</strong> brings international cosmetics retail standards to Abuja. Every product in our catalogue is presented with its genuine packaging photograph, verified brand specifications and transparent guidance — never stock placeholders or imitation items.
+                  <strong>SAZ BEAUTY BANEX</strong> combines extensive Nigerian beauty market research with strict authenticity controls. Every listed skincare, body care, hair care, fragrance and makeup item is presented with its genuine photograph and transparent stock confirmation status.
                 </p>
                 <p style={{ margin: "0 0 22px", color: "var(--text-secondary)", lineHeight: 1.75 }}>
-                  Instead of an impersonal checkout cart, our WhatsApp concierge model lets you compile your favourite products, verify shades and skin suitability in real time, and confirm availability directly with our store team.
+                  Compile your favourite products into one Enquiry List and connect directly with our store specialists on WhatsApp to confirm real-time stock, batch authenticity and routine suitability.
                 </p>
                 <Link href="/about" className="btn btn-outline btn-sm">
                   Read Our Story
@@ -310,18 +361,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. WhatsApp Call To Action Band */}
-      <section className="section-tight" style={{ paddingTop: 0 }}>
+      {/* 10. WhatsApp Call To Action Band */}
+      <section className="section-tight">
         <div className="container">
           <div className="whatsapp-cta-band">
             <div style={{ maxWidth: "620px" }}>
               <span className="eyebrow">Direct Store Concierge</span>
               <h2 className="section-title" style={{ fontSize: "clamp(1.85rem, 3vw, 2.6rem)" }}>
-                Have a Product in Mind? Enquire Directly on WhatsApp
+                Confirm Product Availability Directly on WhatsApp
               </h2>
               <p style={{ margin: "10px 0 0", color: "var(--text-secondary)" }}>
-                Speak directly with Saz Beauty Banex on{" "}
-                <strong>{formatPhoneDisplay(settings.whatsapp_number)}</strong> for product availability, shade matching, curated bundles or bulk beauty enquiries.
+                Message Saz Beauty Banex on{" "}
+                <strong>{formatPhoneDisplay(settings.whatsapp_number)}</strong> for live stock confirmation, skincare routine advice, fragrance recommendations or bulk enquiries.
               </p>
             </div>
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import type { PaginatedProducts, Product } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
+import { trackAnonymousEvent } from "@/lib/analytics-client";
 
 interface CatalogueBrowserProps {
   initialData: PaginatedProducts;
@@ -18,6 +19,7 @@ interface CatalogueBrowserProps {
     productType?: string;
     skinType?: string;
     skinConcern?: string;
+    stockStatus?: string;
     hasShades?: boolean;
     sort?: string;
     page?: number;
@@ -46,9 +48,18 @@ export function CatalogueBrowser({
   const [productType, setProductType] = useState(initialParams.productType || "");
   const [skinType, setSkinType] = useState(initialParams.skinType || "");
   const [skinConcern, setSkinConcern] = useState(initialParams.skinConcern || "");
+  const [stockStatus, setStockStatus] = useState(initialParams.stockStatus || "");
   const [hasShades, setHasShades] = useState(Boolean(initialParams.hasShades));
   const [sort, setSort] = useState(initialParams.sort || "featured");
   const [page, setPage] = useState(initialParams.page || 1);
+
+  useEffect(() => {
+    if (lockedCategory) {
+      trackAnonymousEvent({ type: "category_view", categorySlug: lockedCategory });
+    } else if (lockedBrand) {
+      trackAnonymousEvent({ type: "brand_view", brandSlug: lockedBrand });
+    }
+  }, [lockedCategory, lockedBrand]);
 
   const fetchFiltered = useCallback(
     async (next: {
@@ -59,6 +70,7 @@ export function CatalogueBrowser({
       productType: string;
       skinType: string;
       skinConcern: string;
+      stockStatus: string;
       hasShades: boolean;
       sort: string;
       page: number;
@@ -80,6 +92,7 @@ export function CatalogueBrowser({
       if (next.productType) sp.set("productType", next.productType);
       if (next.skinType) sp.set("skinType", next.skinType);
       if (next.skinConcern) sp.set("skinConcern", next.skinConcern);
+      if (next.stockStatus) sp.set("stockStatus", next.stockStatus);
       if (next.hasShades) sp.set("hasShades", "true");
       if (next.sort && next.sort !== "featured") sp.set("sort", next.sort);
       if (next.page > 1) sp.set("page", String(next.page));
@@ -114,6 +127,7 @@ export function CatalogueBrowser({
     setProductType(initialParams.productType || "");
     setSkinType(initialParams.skinType || "");
     setSkinConcern(initialParams.skinConcern || "");
+    setStockStatus(initialParams.stockStatus || "");
     setHasShades(Boolean(initialParams.hasShades));
     setSort(initialParams.sort || "featured");
     setPage(initialParams.page || 1);
@@ -128,6 +142,7 @@ export function CatalogueBrowser({
       productType: string;
       skinType: string;
       skinConcern: string;
+      stockStatus: string;
       hasShades: boolean;
       sort: string;
       page: number;
@@ -141,6 +156,7 @@ export function CatalogueBrowser({
       productType,
       skinType,
       skinConcern,
+      stockStatus,
       hasShades,
       sort,
       page: 1,
@@ -153,6 +169,7 @@ export function CatalogueBrowser({
     setProductType(next.productType);
     setSkinType(next.skinType);
     setSkinConcern(next.skinConcern);
+    setStockStatus(next.stockStatus);
     setHasShades(next.hasShades);
     setSort(next.sort);
     setPage(next.page);
@@ -168,6 +185,7 @@ export function CatalogueBrowser({
       productType: "",
       skinType: "",
       skinConcern: "",
+      stockStatus: "",
       hasShades: false,
       sort: "featured",
       page: 1,
@@ -414,6 +432,29 @@ export function CatalogueBrowser({
           </div>
         )}
 
+        {/* Stock & Availability Verification Filter */}
+        {data.facets.stockStatuses && data.facets.stockStatuses.length > 0 && (
+          <div className="filter-group">
+            <h3 className="filter-group-title">Stock Verification</h3>
+            <div className="filter-option-list">
+              {data.facets.stockStatuses.map((ss) => (
+                <button
+                  key={ss.status}
+                  type="button"
+                  className={`filter-option-btn ${stockStatus === ss.status ? "active" : ""}`}
+                  onClick={() => {
+                    apply({ stockStatus: stockStatus === ss.status ? "" : ss.status });
+                    setMobileFiltersOpen(false);
+                  }}
+                >
+                  <span>{ss.label}</span>
+                  <span style={{ fontSize: "11.5px", opacity: 0.7 }}>{ss.count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Shade Variation Filter */}
         <div className="filter-group">
           <h3 className="filter-group-title">Variations</h3>
@@ -461,7 +502,7 @@ export function CatalogueBrowser({
                 {data.total === 0 ? 0 : (data.page - 1) * data.pageSize + 1}–
                 {Math.min(data.page * data.pageSize, data.total)}
               </strong>{" "}
-              of <strong style={{ color: "var(--text-charcoal)" }}>{data.total}</strong> verified products
+              of <strong style={{ color: "var(--text-charcoal)" }}>{data.total.toLocaleString()}</strong> verified products
             </span>
           </div>
 
@@ -472,11 +513,12 @@ export function CatalogueBrowser({
             <select
               id="catalogue-sort"
               className="select-control"
-              style={{ width: "auto", minWidth: "180px", padding: "8px 12px", fontSize: "13px" }}
+              style={{ width: "auto", minWidth: "190px", padding: "8px 12px", fontSize: "13px" }}
               value={sort}
               onChange={(e) => apply({ sort: e.target.value })}
             >
-              <option value="featured">Featured</option>
+              <option value="featured">Featured (Cosmetics First)</option>
+              <option value="trending">Trending in Nigeria</option>
               <option value="newest">New Arrivals</option>
               <option value="name_asc">Name: A to Z</option>
               <option value="name_desc">Name: Z to A</option>

@@ -41,7 +41,13 @@ export function SiteHeader({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
 
-  const primaryCats = ["makeup", "skincare", "body-care", "hair-care"];
+  const primaryCats = [
+    "skincare",
+    "body-care",
+    "hair-care",
+    "fragrances-personal-care",
+    "makeup",
+  ];
   const catMap = new Map(categories.map((c) => [c.slug, c]));
 
   useEffect(() => {
@@ -172,13 +178,15 @@ export function SiteHeader({
             {primaryCats.map((slug) => {
               const cat = catMap.get(slug);
               if (!cat) return null;
+              const shortLabel =
+                cat.slug === "fragrances-personal-care" ? "Fragrances" : cat.name;
               return (
                 <div className="nav-item" key={slug}>
                   <Link
                     href={`/category/${cat.slug}`}
                     className={`nav-link ${pathname === `/category/${cat.slug}` ? "active" : ""}`}
                   >
-                    {cat.name}
+                    {shortLabel}
                     {cat.subcategories && cat.subcategories.length > 0 && (
                       <ChevronDown size={13} />
                     )}
@@ -193,7 +201,7 @@ export function SiteHeader({
                         <span>All {cat.name}</span>
                         <span className="nav-dropdown-count">{cat.product_count}</span>
                       </Link>
-                      {cat.subcategories.map((sub) => (
+                      {cat.subcategories.slice(0, 12).map((sub) => (
                         <Link
                           key={sub.slug}
                           href={`/category/${sub.slug}`}
@@ -215,14 +223,6 @@ export function SiteHeader({
                 className={`nav-link ${pathname.startsWith("/brand") ? "active" : ""}`}
               >
                 Brands
-              </Link>
-            </div>
-            <div className="nav-item">
-              <Link
-                href="/bundles"
-                className={`nav-link ${pathname === "/bundles" ? "active" : ""}`}
-              >
-                Bundles
               </Link>
             </div>
             <div className="nav-item">

@@ -3,6 +3,14 @@ export interface ProductShade {
   hex: string;
 }
 
+export type StockStatus =
+  | "confirmed_available"
+  | "confirmation_required"
+  | "restocking_needed"
+  | "discontinued";
+
+export type TrendDirection = "rising" | "steady" | "declining" | "new";
+
 export interface Category {
   id: number;
   slug: string;
@@ -50,12 +58,27 @@ export interface Product {
   main_image: string;
   gallery_images: string[];
   image_verified: number;
+  info_verified: number;
   shades: ProductShade[];
   ingredients: string;
   usage_instructions: string;
   skin_type: string;
   skin_concern: string;
   availability_status: string;
+  stock_status: StockStatus;
+  supplier_name: string;
+  supplier_contact: string;
+  last_stock_verified_at: string;
+  restock_flag: number;
+  source_name: string;
+  source_url: string;
+  last_info_verified_at: string;
+  search_interest_score: number;
+  trend_direction: TrendDirection;
+  retail_visibility_score: number;
+  view_count: number;
+  add_to_list_count: number;
+  enquiry_count: number;
   is_featured: number;
   is_new_arrival: number;
   tags: string[];
@@ -112,6 +135,7 @@ export interface ProductFilterFacets {
   skinTypes: string[];
   skinConcerns: string[];
   availabilityStatuses: string[];
+  stockStatuses: { status: StockStatus; label: string; count: number }[];
 }
 
 export interface PaginatedProducts {
@@ -121,4 +145,53 @@ export interface PaginatedProducts {
   pageSize: number;
   totalPages: number;
   facets: ProductFilterFacets;
+}
+
+export interface MarketTrend {
+  id: number;
+  keyword: string;
+  category_slug: string;
+  region: string;
+  search_interest: number;
+  trend_direction: TrendDirection;
+  source: string;
+  notes: string;
+  researched_at: string;
+}
+
+export interface DiscoveryCandidate {
+  id: number;
+  name: string;
+  brand_name: string;
+  category_slug: string;
+  subcategory_slug: string;
+  product_type: string;
+  size_volume: string;
+  main_image: string;
+  description: string;
+  ingredients: string;
+  source_name: string;
+  source_url: string;
+  search_interest_score: number;
+  trend_direction: TrendDirection;
+  retail_visibility_score: number;
+  status: "pending_review" | "approved" | "rejected" | "duplicate";
+  duplicate_of_product_id: number | null;
+  review_notes: string;
+  created_at: string;
+  reviewed_at: string;
+}
+
+export function formatStockStatusLabel(status: StockStatus | string): string {
+  switch (status) {
+    case "confirmed_available":
+      return "Confirmed Available";
+    case "restocking_needed":
+      return "Restocking Soon";
+    case "discontinued":
+      return "Discontinued";
+    case "confirmation_required":
+    default:
+      return "Confirm Stock via WhatsApp";
+  }
 }

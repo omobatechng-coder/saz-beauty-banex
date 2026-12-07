@@ -6,11 +6,18 @@ import { MessageCircle, Plus } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useEnquiry } from "./EnquiryProvider";
 import { buildProductEnquiryUrl } from "@/lib/whatsapp";
+import { trackAnonymousEvent } from "@/lib/analytics-client";
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem, settings } = useEnquiry();
 
   const handleEnquireNow = () => {
+    trackAnonymousEvent({
+      type: "whatsapp_enquiry",
+      productId: product.id,
+      categorySlug: product.category_slug,
+      brandSlug: product.brand_slug,
+    });
     const origin =
       typeof window !== "undefined" ? window.location.origin : "https://sazbeautybanex.com";
     const url = buildProductEnquiryUrl({
@@ -24,6 +31,12 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   const handleAddToList = () => {
+    trackAnonymousEvent({
+      type: "add_to_list",
+      productId: product.id,
+      categorySlug: product.category_slug,
+      brandSlug: product.brand_slug,
+    });
     addItem({
       productId: product.id,
       slug: product.slug,
@@ -38,10 +51,32 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <Link href={`/product/${product.slug}`} className="product-card-media">
         <div className="product-badges">
-          {product.is_new_arrival === 1 && <span className="badge badge-rose">New Arrival</span>}
-          {product.is_featured === 1 && product.is_new_arrival === 0 && (
-            <span className="badge badge-champagne">Featured</span>
+          {product.stock_status === "confirmed_available" && (
+            <span
+              className="badge"
+              style={{
+                background: "rgba(232, 246, 238, 0.94)",
+                color: "#1B6B42",
+                border: "1px solid rgba(30, 126, 79, 0.3)",
+              }}
+            >
+              Confirmed Available
+            </span>
           )}
+          {product.stock_status === "restocking_needed" && (
+            <span className="badge badge-champagne">Restocking Soon</span>
+          )}
+          {product.stock_status === "discontinued" && (
+            <span className="badge badge-neutral">Discontinued</span>
+          )}
+          {product.is_new_arrival === 1 && product.stock_status === "confirmation_required" && (
+            <span className="badge badge-rose">New Arrival</span>
+          )}
+          {product.is_featured === 1 &&
+            product.is_new_arrival === 0 &&
+            product.stock_status === "confirmation_required" && (
+              <span className="badge badge-champagne">Featured</span>
+            )}
         </div>
 
         {product.main_image ? (
