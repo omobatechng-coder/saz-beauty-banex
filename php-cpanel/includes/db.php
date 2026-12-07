@@ -198,13 +198,13 @@ function get_brands_with_counts(bool $onlyNonEmpty = true): array {
     $visibleCond = $onlyNonEmpty ? 'AND p.is_visible = 1' : '';
     $sql = "
       SELECT
-        b.*,
+        b.id, b.slug, b.name, b.logo_url, b.description, b.is_featured,
         COUNT(p.id) AS product_count,
-        GROUP_CONCAT(DISTINCT c.name ORDER BY c.sort_order ASC SEPARATOR ',') AS cat_names
+        GROUP_CONCAT(DISTINCT c.name ORDER BY c.name ASC SEPARATOR ',') AS cat_names
       FROM brands b
       LEFT JOIN products p ON p.brand_id = b.id {$visibleCond}
       LEFT JOIN categories c ON c.id = p.category_id
-      GROUP BY b.id
+      GROUP BY b.id, b.slug, b.name, b.logo_url, b.description, b.is_featured
       {$having}
       ORDER BY b.is_featured DESC, product_count DESC, b.name ASC
     ";
@@ -220,14 +220,14 @@ function get_brands_with_counts(bool $onlyNonEmpty = true): array {
 function get_brand_by_slug(string $slug): ?array {
     $stmt = db()->prepare("
       SELECT
-        b.*,
+        b.id, b.slug, b.name, b.logo_url, b.description, b.is_featured,
         COUNT(p.id) AS product_count,
-        GROUP_CONCAT(DISTINCT c.name ORDER BY c.sort_order ASC SEPARATOR ',') AS cat_names
+        GROUP_CONCAT(DISTINCT c.name ORDER BY c.name ASC SEPARATOR ',') AS cat_names
       FROM brands b
       LEFT JOIN products p ON p.brand_id = b.id AND p.is_visible = 1
       LEFT JOIN categories c ON c.id = p.category_id
       WHERE b.slug = :slug
-      GROUP BY b.id
+      GROUP BY b.id, b.slug, b.name, b.logo_url, b.description, b.is_featured
       LIMIT 1
     ");
     $stmt->execute([':slug' => $slug]);
@@ -402,7 +402,7 @@ function query_products(array $input = []): array {
           JOIN categories c ON c.id = p.category_id
           LEFT JOIN categories sc ON sc.id = p.subcategory_id
           {$bWhereSql}
-          GROUP BY b.id
+          GROUP BY b.id, b.slug, b.name
           HAVING count > 0
           ORDER BY count DESC, b.name ASC
           LIMIT 60
@@ -423,7 +423,7 @@ function query_products(array $input = []): array {
           JOIN brands b ON b.id = p.brand_id
           JOIN categories c ON c.id = p.category_id
           {$cWhereSql}
-          GROUP BY c.id
+          GROUP BY c.id, c.slug, c.name, c.sort_order
           HAVING count > 0
           ORDER BY c.sort_order ASC, c.name ASC
         ");
@@ -541,7 +541,7 @@ function get_search_suggestions(string $query): array {
       FROM brands b
       JOIN products p ON p.brand_id = b.id AND p.is_visible = 1
       WHERE b.name LIKE :l
-      GROUP BY b.id
+      GROUP BY b.id, b.slug, b.name
       HAVING product_count > 0
       ORDER BY product_count DESC
       LIMIT 4
@@ -658,7 +658,7 @@ function get_catalogue_stats(): array {
       FROM categories c
       LEFT JOIN products p ON p.category_id = c.id
       WHERE c.parent_id IS NULL
-      GROUP BY c.id
+      GROUP BY c.id, c.slug, c.name, c.sort_order
       ORDER BY c.sort_order ASC
     ")->fetchAll();
 
@@ -666,7 +666,7 @@ function get_catalogue_stats(): array {
       SELECT b.slug, b.name, COUNT(p.id) AS count
       FROM brands b
       JOIN products p ON p.brand_id = b.id
-      GROUP BY b.id
+      GROUP BY b.id, b.slug, b.name
       ORDER BY count DESC
       LIMIT 15
     ")->fetchAll();
@@ -766,12 +766,12 @@ function get_demand_intelligence_report(): array {
         'risingCategories' => $pdo->query("
           SELECT c.slug, c.name, COUNT(p.id) AS product_count, ROUND(AVG(p.search_interest_score), 1) AS avg_interest, SUM(p.enquiry_count) AS total_enquiries
           FROM categories c JOIN products p ON p.category_id = c.id
-          WHERE c.parent_id IS NULL GROUP BY c.id ORDER BY avg_interest DESC
+          WHERE c.parent_id IS NULL GROUP BY c.id, c.slug, c.name ORDER BY avg_interest DESC
         ")->fetchAll(),
         'growingBrands' => $pdo->query("
           SELECT b.slug, b.name, COUNT(p.id) AS product_count, ROUND(AVG(p.search_interest_score), 1) AS avg_interest, SUM(p.enquiry_count) AS total_enquiries
           FROM brands b JOIN products p ON p.brand_id = b.id
-          GROUP BY b.id HAVING product_count >= 3 ORDER BY avg_interest DESC, product_count DESC LIMIT 15
+          GROUP BY b.id, b.slug, b.name HAVING product_count >= 3 ORDER BY avg_interest DESC, product_count DESC LIMIT 15
         ")->fetchAll(),
     ];
 }
@@ -785,7 +785,7 @@ function get_duplicate_alerts(): array {
     $dupNames = $pdo->query("
       SELECT b.name AS brand_name, LOWER(TRIM(p.name)) AS norm_name, COUNT(*) AS count
       FROM products p JOIN brands b ON b.id = p.brand_id
-      GROUP BY p.brand_id, norm_name HAVING count > 1 LIMIT 25
+      GROUP BY p.brand_id, b.name, LOWER(TRIM(p.name)) HAVING count > 1 LIMIT 25
     ")->fetchAll();
     return ['dupSkus' => $dupSkus, 'dupNames' => $dupNames, 'totalAlerts' => count($dupSkus) + count($dupNames)];
 }
@@ -1131,8 +1131,15 @@ function clear_failed_logins(): void {
 }
 
 function authenticate_admin(string $username, string $password): ?array {
-    $stmt = db()->prepare("SELECT * FROM admin_users WHERE username = ? AND is_active = 1 LIMIT 1");
-    $stmt->execute([trim($username)]);
+    $ident = trim($username);
+    if ($ident === '' || $password === '') return null;
+    $stmt = db()->prepare("
+      SELECT * FROM admin_users
+      WHERE (LOWER(username) = LOWER(?) OR (email != '' AND LOWER(email) = LOWER(?)))
+        AND is_active = 1
+      LIMIT 1
+    ");
+    $stmt->execute([$ident, $ident]);
     $user = $stmt->fetch();
     if (!$user || !password_verify($password, (string)$user['password_hash'])) {
         return null;

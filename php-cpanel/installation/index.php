@@ -367,7 +367,8 @@ $detectedUrl = current_origin();
       document.getElementById("done-summary").textContent =
         "Your MySQL catalogue is live with " + Number(data.products_count).toLocaleString() +
         " verified products across " + Number(data.brands_count).toLocaleString() +
-        " beauty brands, your first administrator account is active, and the installer is now locked.";
+        " beauty brands. Sign in at /admin/ using username \"" + data.admin_username +
+        "\" (or email " + data.admin_email + ") and the password you just created.";
     } catch (err) {
       showError(err.message);
       btn.disabled = false;

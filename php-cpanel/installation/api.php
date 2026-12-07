@@ -479,6 +479,8 @@ try {
             'ok' => true,
             'products_count' => $totalImported,
             'brands_count' => $totalBrands,
+            'admin_username' => $adminUser,
+            'admin_email' => $adminEmail,
             'storefront_url' => '/',
             'admin_url' => '/admin/',
         ]);

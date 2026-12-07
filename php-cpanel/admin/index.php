@@ -13,7 +13,14 @@ require_once dirname(__DIR__) . '/includes/icons.php';
 $csrf = csrf_token();
 $loggedIn = is_admin_logged_in();
 $adminUsername = (string)($_SESSION['saz_admin_username'] ?? '');
-$settings = get_site_settings();
+$dbBootError = '';
+try {
+    $settings = get_site_settings();
+} catch (Throwable $ex) {
+    error_log('[SAZ ADMIN] DB init error: ' . $ex->getMessage());
+    $dbBootError = 'Unable to connect to MySQL using config/config.php. Please verify db_name, db_user, and db_pass in cPanel File Manager.';
+    $settings = ['whatsapp_number' => SAZ_DEFAULT_WHATSAPP];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -26,7 +33,7 @@ $settings = get_site_settings();
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=20261207b" />
+  <link rel="stylesheet" href="/css/style.css?v=20261207c" />
   <style>
     .admin-shell { max-width: 1360px; margin: 0 auto; padding: 24px 20px 64px; }
     .admin-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 24px; margin-bottom: 22px; }
@@ -57,20 +64,28 @@ $settings = get_site_settings();
 </head>
 <body>
 
-<?php if (!$loggedIn): ?>
+<?php if ($dbBootError !== ''): ?>
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="glass-panel" style="max-width:520px; width:100%; padding:36px; text-align:center;">
+      <?= render_brand_logo() ?>
+      <h1 style="font-family:var(--font-serif); font-size:1.8rem; margin:16px 0 8px;">Database Connection Notice</h1>
+      <p style="font-size:14px; color:#8B2635; line-height:1.65;"><?= e($dbBootError) ?></p>
+    </div>
+  </div>
+<?php elseif (!$loggedIn): ?>
   <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
     <div class="glass-panel" style="max-width:440px; width:100%; padding:36px;">
       <div style="text-align:center; margin-bottom:24px;">
         <?= render_brand_logo() ?>
         <h1 style="font-family:var(--font-serif); font-size:1.9rem; font-weight:500; margin:16px 0 6px;">Catalogue &amp; Intelligence Admin</h1>
         <p style="font-size:13px; color:var(--text-secondary); margin:0;">
-          Sign in with the administrator credentials created during installation.
+          Sign in with the administrator username or email created during installation.
         </p>
       </div>
 
       <form id="admin-login-form" style="display:flex; flex-direction:column; gap:14px;" novalidate>
         <div class="form-field">
-          <label class="form-label" for="login-user">Username</label>
+          <label class="form-label" for="login-user">Username or Email</label>
           <input id="login-user" type="text" name="username" class="form-input" required autocomplete="username" />
         </div>
         <div class="form-field">
